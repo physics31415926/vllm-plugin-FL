@@ -1,0 +1,50 @@
+{
+  "head": "3e66b11881d6190875bed9d4328a6af6328f0eb4",
+  "qualified_image": "sha256:93caedbfc36d665c2e7d9f70a38bbb2501a860c9389be660888b0b6d66bc4402",
+  "scope": "Read-only actual packaged vLLM0.32 shutdown-source and observed process-status correlation; no additional model gate.",
+  "source_extraction": {
+    "image_container_never_started": true,
+    "removed_after_copy": true,
+    "owned_container_list_empty": true,
+    "files": [
+      {
+        "image_path": "/flagos/lib/python3.10/site-packages/vllm/entrypoints/launchers/launcher.py",
+        "sha256": "17060e357c846cf6b9d94ae8b60e3edee42dcffda9b6199de8986f03756b1709"
+      },
+      {
+        "image_path": "/flagos/lib/python3.10/site-packages/vllm/v1/utils.py",
+        "sha256": "f9f5b3f1d0c5483dc742cba066cf232dfde053970221a52627716d18420ab638"
+      },
+      {
+        "image_path": "/flagos/lib/python3.10/site-packages/vllm/utils/system_utils.py",
+        "sha256": "09b103712a196e93e708ccc1d8634c29032c260f74df727789ef79bced1df152"
+      },
+      {
+        "image_path": "/flagos/lib/python3.10/site-packages/vllm/v1/engine/core_client.py",
+        "sha256": "386b528a69029507f80a2df4d6df2a4fa6ba2ba811501dc3449ceea58b5cd90a"
+      }
+    ]
+  },
+  "actual_source_path": {
+    "launcher.py:251-277": "SIGTERM/SIGINT handler triggers engine_client.shutdown with configured timeout; timeout0 is abort mode.",
+    "core_client.py:766-777": "MPClient forwards timeout unchanged to engine manager.",
+    "v1/utils.py:625-658": "Send SIGTERM, calculate deadline now+timeout; timeout0 skips join grace, then kill_process_tree for remaining EngineCore.",
+    "system_utils.py:207-234": "kill_process_tree sends SIGKILL to each descendant and parent."
+  },
+  "observed_events": {
+    "last_original_scenario": "mixed_concurrent_8",
+    "last_original_document_finished_at": "2026-11-29T15:08:43.643617+00:00",
+    "api_shutdown_utc_second": "2026-11-29T15:08:43Z",
+    "api_shutdown_log_mode": "abort",
+    "api_shutdown_log_timeout_seconds": 0,
+    "native_process_manager_log": "send sigterm EngineCore; force killing remaining EngineCore; force killing sub process Worker_TP0/1/2/3",
+    "all_worker_raw_wait_status": 9,
+    "linux_WIFSIGNALED": true,
+    "linux_WTERMSIG": 9,
+    "first_worker_zombie_observed_at": "2026-11-29T15:08:43.756172Z",
+    "seconds_after_last_document": 0.112555,
+    "all_six_pids_gone_by": "2026-11-29T15:08:44.257148Z"
+  },
+  "conclusion": "Worker SIGKILL is positively linked to native vLLM shutdown abort(timeout0), including explicit native force-kill logs and kernel wait status. This is not evidence of the VllmServer30-second fallback causing those worker kills. Workers did not exit naturally; API exit signal was not independently captured. No new code defect is claimed.",
+  "server_log_decompressed_sha256": "4ffcf8042f203f0d1973743090e062c0b7afacc769226c17b55d175f89f28c65"
+}
