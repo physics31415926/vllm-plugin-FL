@@ -1,0 +1,130 @@
+{
+  "schema": "supplemental-lab-gate-v1",
+  "pr": "https://github.com/flagos-ai/vllm-plugin-FL/pull/693",
+  "head": "3e66b11881d6190875bed9d4328a6af6328f0eb4",
+  "scope": "Independent known-lab single-node P800 test; does not replace CI or prove disappearance of intermittent failures on other nodes.",
+  "case": "adaptation_gate/qwen3_6/35b_a3b_tp4_graph",
+  "hardware": {
+    "cards": 4,
+    "type": "P800 OAM96GB",
+    "driver": "5.0.21.47",
+    "firmware_sbl": "1.69"
+  },
+  "image": "harbor.baai.ac.cn/plugin/vllm-plugin-fl@sha256:93caedbfc36d665c2e7d9f70a38bbb2501a860c9389be660888b0b6d66bc4402",
+  "runtime_versions": {
+    "torch": "2.9.0+cu129",
+    "vllm": "0.32.0+flagos",
+    "flagtree": "0.7.0+xpu3.6",
+    "triton": null,
+    "flag-gems": "5.4.0",
+    "flagcx": "0.14.1+xre5.37.1",
+    "flaggems-vllm": "0.1.0",
+    "numpy": "1.26.4",
+    "transformers": "5.19.0"
+  },
+  "runtime_versions_unchanged": true,
+  "flaggems_vllm_commit": "8ae5c22f5af6d650216f881c329c4dff20c182e1",
+  "source_proof": {
+    "head": "3e66b11881d6190875bed9d4328a6af6328f0eb4",
+    "source_archive_sha256": "61c11ac8ad079226ed7c423ca83b5d65aa547f2d1cdcdc26d9447664ed9a7d17",
+    "tracked_files_verified": 845,
+    "wheel_production_python_files_verified": 343,
+    "wheel_sha256": "c7d52af347f36ae14b44e65d07cdef8326cb2bba6a3c9421a359bc6f8e48b451"
+  },
+  "installation": "Exact source wheel --no-deps; only missing pure Python test tools added, matching CI versions; no native dependency upgrades.",
+  "code_and_model_mounts": "read-only",
+  "whitelist": "unset; asserted before/after and cleared by original test runner",
+  "network": "Docker bridge, corresponding to CI having a non-loopback interface. Earlier network=none attempt failed XCCL interface initialization before model load and is excluded from PASS.",
+  "model": {
+    "name": "Qwen3.6-35B-A3B",
+    "existing_local_shards": 26,
+    "tp": 4,
+    "max_model_len": 16384,
+    "max_num_seqs": 256,
+    "gpu_memory_utilization": 0.7,
+    "block_size": 128,
+    "enforce_eager": false
+  },
+  "runner_v2": "Confirmed by runtime frames and load/capture logs from vllm.v1.worker.gpu.model_runner; upstream default preserved.",
+  "quality": {
+    "logical_requests": 26,
+    "checks": 260,
+    "passed_checks": 260,
+    "passed_requests": 26,
+    "passed": true
+  },
+  "original_validator_sha256": "b0def9f9fc96da3b33a29d08f4110d2c1e4dd01505bbd547d8aa49c11f1a47bb",
+  "full_capture": {
+    "all_four_ranks_completed": true,
+    "rank1_completed": true,
+    "sizes_per_rank": {
+      "2": [
+        1,
+        2,
+        4,
+        8
+      ],
+      "3": [
+        1,
+        2,
+        4,
+        8
+      ],
+      "1": [
+        1,
+        2,
+        4,
+        8
+      ],
+      "0": [
+        1,
+        2,
+        4,
+        8
+      ]
+    },
+    "counts_including_profile": {
+      "2": 6,
+      "3": 6,
+      "1": 6,
+      "0": 6
+    },
+    "final_capture_completed_utc": "2026-11-29T15:02:40Z",
+    "actual_replay_count": "not independently recorded; no count claimed"
+  },
+  "noc_kl3_watchdog_error_markers": 0,
+  "execution": {
+    "started_utc": "2026-11-29T14:48:33.472273692Z",
+    "controller_finished_utc": "2026-11-29T15:08:48.761802+00:00",
+    "original_case_seconds": 1201.21,
+    "container_exit_code": 0,
+    "controller_forced_stop": false,
+    "owned_containers_remaining": ""
+  },
+  "shutdown": {
+    "api_log": "mode=abort timeout=0s; engine client/HTTP application shutdown completed at15:08:43UTC",
+    "worker_kernel_observation": "All4 worker PIDs observed zombie with raw wait status9 at15:08:43.756UTC; SIGKILL, not natural worker exit. All6 API/engine/worker PIDs gone by15:08:44.257UTC.",
+    "natural_worker_exit": false,
+    "helper_30_second_fallback": "Not inferred from container exit0; actual native shutdown source/log correlation recorded separately.",
+    "gpu_resources_recovered": true
+  },
+  "log_collection": {
+    "read_primitive": "pread",
+    "existing_redactor_sha256": "715c1e35d565d065901dbd5780ca180f7f33f9ed24316f105a28783eb819b23f",
+    "redaction_key_count": 0,
+    "raw_bytes_read": 25605965,
+    "retained_after_original_unlink": true,
+    "collector_errors": [],
+    "decompressed_sha256": "4ffcf8042f203f0d1973743090e062c0b7afacc769226c17b55d175f89f28c65",
+    "gzip_file": "p800-pr693-3e66b118-35b-tp4-graph-server-redacted.log.gz",
+    "gzip_sha256": "8a0ddce454a7c5722975bc1b93d33619040b3f16a0eafd9bf6a22d57d580ef74",
+    "bytes": 25605965,
+    "gzip_bytes": 602672
+  },
+  "limits": [
+    "No actual replay-count instrumentation.",
+    "Original startup and test validators were unchanged.",
+    "No long-input-prefill stress or multi-node gate is implied.",
+    "No natural worker-exit claim."
+  ]
+}
