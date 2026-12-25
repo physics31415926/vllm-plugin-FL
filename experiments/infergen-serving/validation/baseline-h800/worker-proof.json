@@ -1,0 +1,14 @@
+{
+  "ok": true,
+  "receipt": {
+    "actual_class": "fl_infergen_minicpm5.model.FLInferGenMiniCPM5ForCausalLM",
+    "attention_backend": "FLASH_ATTN",
+    "attention_mappings": 28,
+    "expert_boundaries": 27,
+    "gpu_memory_bytes": 85017624576,
+    "gpu_name": "NVIDIA H800",
+    "gpu_sm": "9.0",
+    "kv_slots": 56,
+    "pid": 521
+  }
+}

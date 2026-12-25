@@ -1,0 +1,183 @@
+{
+  "ok": false,
+  "cases": [
+    {
+      "case": "serial/count",
+      "ok": true,
+      "left": 3,
+      "right": 3,
+      "expected": 3
+    },
+    {
+      "case": "serial/0",
+      "ok": true,
+      "left": 12,
+      "right": 12,
+      "total": 12,
+      "matches": 12,
+      "first_mismatch": null,
+      "inputs_equal": true
+    },
+    {
+      "case": "serial/1",
+      "ok": false,
+      "left": 12,
+      "right": 12,
+      "total": 12,
+      "matches": 2,
+      "first_mismatch": 2,
+      "inputs_equal": true
+    },
+    {
+      "case": "serial/2",
+      "ok": true,
+      "left": 12,
+      "right": 12,
+      "total": 12,
+      "matches": 12,
+      "first_mismatch": null,
+      "inputs_equal": true
+    },
+    {
+      "case": "mixed/count",
+      "ok": true,
+      "left": 3,
+      "right": 3,
+      "expected": 3
+    },
+    {
+      "case": "mixed/0",
+      "ok": false,
+      "left": 12,
+      "right": 12,
+      "total": 12,
+      "matches": 4,
+      "first_mismatch": 4,
+      "inputs_equal": true
+    },
+    {
+      "case": "mixed/1",
+      "ok": false,
+      "left": 12,
+      "right": 12,
+      "total": 12,
+      "matches": 3,
+      "first_mismatch": 2,
+      "inputs_equal": true
+    },
+    {
+      "case": "mixed/2",
+      "ok": false,
+      "left": 12,
+      "right": 12,
+      "total": 12,
+      "matches": 0,
+      "first_mismatch": 0,
+      "inputs_equal": true
+    },
+    {
+      "case": "reuse",
+      "ok": true,
+      "left": 12,
+      "right": 12,
+      "total": 12,
+      "matches": 12,
+      "first_mismatch": null,
+      "inputs_equal": true
+    },
+    {
+      "case": "native/repeat",
+      "ok": true,
+      "left": 12,
+      "right": 12,
+      "total": 12,
+      "matches": 12,
+      "first_mismatch": null,
+      "inputs_equal": true
+    },
+    {
+      "case": "native/serial_vs_mixed/0",
+      "ok": true,
+      "left": 12,
+      "right": 12,
+      "total": 12,
+      "matches": 12,
+      "first_mismatch": null,
+      "inputs_equal": true
+    },
+    {
+      "case": "native/serial_vs_mixed/1",
+      "ok": true,
+      "left": 12,
+      "right": 12,
+      "total": 12,
+      "matches": 12,
+      "first_mismatch": null,
+      "inputs_equal": true
+    },
+    {
+      "case": "native/serial_vs_mixed/2",
+      "ok": true,
+      "left": 12,
+      "right": 12,
+      "total": 12,
+      "matches": 12,
+      "first_mismatch": null,
+      "inputs_equal": true
+    },
+    {
+      "case": "generated/repeat",
+      "ok": true,
+      "left": 12,
+      "right": 12,
+      "total": 12,
+      "matches": 12,
+      "first_mismatch": null,
+      "inputs_equal": true
+    },
+    {
+      "case": "generated/serial_vs_mixed/0",
+      "ok": false,
+      "left": 12,
+      "right": 12,
+      "total": 12,
+      "matches": 4,
+      "first_mismatch": 4,
+      "inputs_equal": true
+    },
+    {
+      "case": "generated/serial_vs_mixed/1",
+      "ok": false,
+      "left": 12,
+      "right": 12,
+      "total": 12,
+      "matches": 4,
+      "first_mismatch": 4,
+      "inputs_equal": true
+    },
+    {
+      "case": "generated/serial_vs_mixed/2",
+      "ok": false,
+      "left": 12,
+      "right": 12,
+      "total": 12,
+      "matches": 0,
+      "first_mismatch": 0,
+      "inputs_equal": true
+    },
+    {
+      "case": "chat/request",
+      "ok": true
+    },
+    {
+      "case": "chat",
+      "ok": true,
+      "left": 16,
+      "right": 16,
+      "total": 16,
+      "matches": 16,
+      "first_mismatch": null,
+      "inputs_equal": true
+    }
+  ]
+}
