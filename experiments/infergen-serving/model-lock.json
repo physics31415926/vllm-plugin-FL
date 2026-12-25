@@ -1,0 +1,58 @@
+{
+  "repo": "openbmb/MiniCPM5-15B-A2.5B",
+  "revision": "060a32668a2363f99451509bac436c103e7c5268",
+  "files": {
+    "chat_template.jinja": {
+      "size": 5862,
+      "git_blob_sha1": "4baf1cf2bd2e66ec9fdc67afcfdfeddfb60ffedf"
+    },
+    "config.json": {
+      "size": 946,
+      "git_blob_sha1": "3dce7979f4af27b9243a1fcafbc9551f1a59545b"
+    },
+    "generation_config.json": {
+      "size": 213,
+      "git_blob_sha1": "be1cb19dd96be786cf0dd4ee45630afe1c81238b"
+    },
+    "model-00000-of-00006.safetensors": {
+      "size": 5369024392,
+      "sha256": "1146f0367586660979095a09b9dad88e2d51e006ea4fb70a42c54bf2e86ef126"
+    },
+    "model-00001-of-00006.safetensors": {
+      "size": 5369025600,
+      "sha256": "b1c4e7ac9517f9e586f29aec4bc12cfc5aaca5dd69221c51cd3550ec29063dc1"
+    },
+    "model-00002-of-00006.safetensors": {
+      "size": 5369026856,
+      "sha256": "a5547ef8f248011ecf1181eba72d4e11a29df60b65592feffd8d075c140631e6"
+    },
+    "model-00003-of-00006.safetensors": {
+      "size": 5369026952,
+      "sha256": "c0fce0a43cc512964d1ba853702e8a370e30107a1c972f4e641358dc07276d3d"
+    },
+    "model-00004-of-00006.safetensors": {
+      "size": 5367946600,
+      "sha256": "e728aa7411295c81c8d5258a88ccbe78390a715c7473cd844b9e5315c499ccef"
+    },
+    "model-00005-of-00006.safetensors": {
+      "size": 3162713760,
+      "sha256": "4f25733c3bc4376d4dd3434d073a0b53400bece4a4c1f7a0c02ba27e48c1949d"
+    },
+    "model.safetensors.index.json": {
+      "size": 1197133,
+      "git_blob_sha1": "aa42cd1fca97d18797082f8c2a926a0afa5aaf9a"
+    },
+    "special_tokens_map.json": {
+      "size": 551,
+      "git_blob_sha1": "492d4b2966a1763442d426d880dbc29f94906e4c"
+    },
+    "tokenizer.json": {
+      "size": 9894271,
+      "git_blob_sha1": "ec0bf9a34dc884738494ed1f74d0c5327b06d690"
+    },
+    "tokenizer_config.json": {
+      "size": 94391,
+      "git_blob_sha1": "ad02e349fb05fbc84230dcd8b3be7d6881963213"
+    }
+  }
+}

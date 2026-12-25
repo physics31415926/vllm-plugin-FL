@@ -1,0 +1,6 @@
+__pycache__/
+*.py[cod]
+*.egg-info/
+/generated.json
+/validation/*.log
+/validation/h20-ssh-status.txt

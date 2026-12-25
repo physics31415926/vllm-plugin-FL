@@ -1,0 +1,16 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "fl-infergen-minicpm5"
+version = "0.1.0"
+description = "Experimental single-device MiniCPM5 InferGen adapter for vLLM"
+requires-python = ">=3.10"
+dependencies = ["vllm==0.35.0", "transformers==5.25.1", "torch==2.14.0"]
+
+[project.entry-points."vllm.general_plugins"]
+fl_infergen_minicpm5 = "fl_infergen_minicpm5:register"
+
+[tool.setuptools]
+packages = ["fl_infergen_minicpm5"]
