@@ -122,12 +122,21 @@ class GoldenTests(unittest.TestCase):
             "kv_slots": 56,
             "expert_boundaries": 27,
             "pid": 73,
+            "gpu_sm": "9.0",
+            "gpu_name": "NVIDIA H100 80GB HBM3",
+            "gpu_memory_bytes": 80 * 2**30,
         }
 
         def line(x):
             return "(Worker pid=73) FL_INFERGEN_READY " + json.dumps(x)
 
         self.assertEqual(w.verify(line(receipt)), receipt)
+        for name in ("NVIDIA H800 PCIe", "NVIDIA H20-3e"):
+            self.assertEqual(
+                w.verify(line(dict(receipt, gpu_name=name)))["gpu_name"], name
+            )
+        with self.assertRaises(ValueError):
+            w.verify(line(dict(receipt, gpu_memory_bytes=75 * 2**30 - 1)))
         for k in receipt:
             invalid = receipt.copy()
             invalid[k] = "unexpected"

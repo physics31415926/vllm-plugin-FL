@@ -1,12 +1,12 @@
 # MiniCPM5 单模型服务包（实验性）
 
-用生成的模型类接入原生 `vllm serve`，**不是**再写一个调度器，也不是安装后修改默认的 FL 模型注册。本目录的适配器仅装入独立镜像；镜像内启用 `fl_infergen_minicpm5`，**不启用 FL 平台插件**。目标是 NVIDIA H20 单卡、MiniCPM5-15B-A2.5B、BF16、eager。其他模型、硬件、多卡、LoRA、量化不在验收范围。
+用生成的模型类接入原生 `vllm serve`，**不是**再写一个调度器，也不是安装后修改默认的 FL 模型注册。本目录的适配器仅装入独立镜像；镜像内启用 `fl_infergen_minicpm5`，**不启用 FL 平台插件**。目标是单张 NVIDIA Hopper 整卡（H20 或 80 GB 级 H100/H800）、MiniCPM5-15B-A2.5B、BF16、eager。其他模型、MIG、多卡、LoRA、量化不在验收范围。
 
-**交付状态：源码与本地构建入口，不是已发布的镜像。** 之前的 H20 离线原型验证了分页生成路径；本分支的最终镜像、标准 HTTP 服务和并发对照仍需在可分配的 H20 上执行。不能把离线吞吐当作本服务的 SLA。
+**交付状态：源码与本地构建入口，不是已发布的镜像。** 之前的 H20 离线原型验证了分页生成路径；本分支的最终镜像、标准 HTTP 服务和并发对照仍需在实际分配的目标卡上执行。H100/H800 是新增验收目标，没有据此宣称已通过或与 H20 等速。
 
 ## 使用：准备一次，挂权重启动
 
-1. 在 Linux x86_64 主机准备 Docker、NVIDIA Container Toolkit、兼容 CUDA 13.2 的驱动、一张已分配的空闲 H20，以及足够的镜像/权重空间。
+1. 在 Linux x86_64 主机准备 Docker、NVIDIA Container Toolkit、兼容固定 CUDA 13.2 镜像的驱动，以及一张已独占分配的空闲 H20 或 80 GB 级 H100/H800（SM 9.0，非 MIG）。预留镜像、约 30 GB 权重及运行缓存空间。后文验收脚本会检查容器实际可见显存和 BF16 运算，不只依据 `nvidia-smi` 显示的驱动版本。
 2. 准备 [MiniCPM5 权重快照](https://huggingface.co/openbmb/MiniCPM5-15B-A2.5B/tree/060a32668a2363f99451509bac436c103e7c5268)。`MODEL_DIR` 须是平铺的真实文件目录，而非 Git LFS 指针或 HF 缓存符号链接；文件清单和哈希见 [model-lock.json](model-lock.json)。每次启动会读取并校验全部约 30 GB 权重及配置、tokenizer。不要把缓存、日志或其他模型放在该目录。
 3. 准备你有权使用的 [InferGen 源码](https://github.com/Micdiane/infergen-repro/tree/0b5f4edb284b2190dfa48a65768ed8412591687e) Git checkout。固定版本未声明开源许可证，本仓库不包含该源码或权重；不要在未获得相应权限时再分发镜像。构建不会从浮动的 main 安装依赖。
 
@@ -15,9 +15,9 @@ cd experiments/infergen-serving
 export MODEL_DIR=/absolute/path/to/materialized-MiniCPM5
 export INFERGEN_REPO=/absolute/path/to/authorized-infergen-checkout
 export GPU_UUID=GPU-...  # nvidia-smi -L，使用分配给你的空闲 GPU
-bash build.sh "$INFERGEN_REPO" fl-infergen-minicpm5:h20-local
+bash build.sh "$INFERGEN_REPO"  # 默认 fl-infergen-minicpm5:hopper-local；第二参数可指定旧标签
 docker run -d --name minicpm5-generated --gpus "device=$GPU_UUID" --shm-size 8g \
-  -p 127.0.0.1:8000:8000 -v "$MODEL_DIR:/model:ro" fl-infergen-minicpm5:h20-local
+  -p 127.0.0.1:8000:8000 -v "$MODEL_DIR:/model:ro" fl-infergen-minicpm5:hopper-local
 docker logs -f minicpm5-generated
 ```
 
@@ -45,6 +45,8 @@ docker stop minicpm5-generated && docker rm minicpm5-generated
 
 ## 维护者验收
 
-在已分配的空卡上，将 `CHECKPOINT`、`GPU_UUID`、`INFERGEN_REPO` 和未使用的 `/data/...` 路径 `VALIDATION_DIR` 设为环境变量，然后执行 `bash validation/h20_private_run.sh`。它分别启动官方 eager 和生成模型服务，使用相同输入逐 token 比较串行、混合长度并发、重复请求及 chat，保存证据并清理本次容器。既要对齐原生输出，也要确认生成 worker 身份，不能只看请求返回 200。主机需预先缓存 Dockerfile 固定的官方基础镜像。
+在已分配的空卡上，将 `CHECKPOINT`、完整物理卡 `GPU_UUID`、`INFERGEN_REPO` 和未使用的 `/data/...` 路径 `VALIDATION_DIR` 设为环境变量，预先缓存 Dockerfile 固定的官方基础镜像，然后执行 `bash validation/nvidia_private_run.sh`（兼容旧入口 `bash validation/h20_private_run.sh`）。采样要求无计算进程、利用率 0%、已用显存不超过 1024 MiB（允许少量驱动保留）；检查不代替调度器的独占分配。
+
+验收先记录型号、显存、驱动、计算能力和 MIG 状态（`hardware.csv`），再在固定基础镜像内运行单卡 BF16 矩阵乘法（`cuda-probe.log`）。通过探针仅说明当前驱动/容器可以执行该运算。脚本随后分别启动官方 eager 和生成模型服务，用相同输入逐 token 比较串行、混合长度并发、重复请求及 chat，保存证据并清理本次容器。既要对齐原生输出，也要确认生成 worker 身份，不能只看请求返回 200。运行日志留在私有验收目录；分享前请脱敏，不需要公开主机名、设备 UUID 或内部路径。
 
 CPU 上可用 `python -B -m unittest discover -s tests -v` 检查预检与验收逻辑。模型图测试另需对应 torch、Transformers 及固定 InferGen 源码；不需要把这些依赖装进 plugin-FL 主环境。

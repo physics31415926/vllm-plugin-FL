@@ -13,6 +13,7 @@ from transformers import MiniCPM5MoeConfig, MiniCPM5MoeForCausalLM
 
 from . import ARCHITECTURE
 from .extension import TrainingForward, compile_plan, hf
+from .hardware import device_receipt
 
 
 def _require(ok, message):
@@ -65,16 +66,7 @@ def _checked_config(vllm_config):
         and not vllm_config.lora_config,
         "quantization, remote code and LoRA are not supported",
     )
-    _require(
-        torch.cuda.is_available()
-        and torch.version.cuda is not None
-        and torch.cuda.device_count() == 1,
-        "expose exactly one NVIDIA H20 GPU to this worker",
-    )
-    _require(
-        "H20" in torch.cuda.get_device_name().upper(),
-        "only the reviewed H20 profile is supported",
-    )
+    device = device_receipt(torch)
     _require(
         os.getenv("FUSIONS") == "0" and os.getenv("USE_HUB_KERNELS") == "NO",
         "requires FUSIONS=0 and USE_HUB_KERNELS=NO",
@@ -119,7 +111,7 @@ def _checked_config(vllm_config):
             getattr(config, key) == raw[key] == getattr(model.hf_config, key),
             f"engine/HF mismatch: {key}",
         )
-    return path, config
+    return path, config, device
 
 
 class FLInferGenMiniCPM5ForCausalLM(backend.Generated):
@@ -129,7 +121,7 @@ class FLInferGenMiniCPM5ForCausalLM(backend.Generated):
         # Do not call Generated.__init__: it loads a second model and invokes
         # the stock compiler which cannot export this MoE.
         torch.nn.Module.__init__(self)
-        path, config = _checked_config(vllm_config)
+        path, config, device = _checked_config(vllm_config)
         net, loading = MiniCPM5MoeForCausalLM.from_pretrained(
             path,
             config=config,
@@ -209,6 +201,7 @@ class FLInferGenMiniCPM5ForCausalLM(backend.Generated):
             kv_slots=len(plan.slots),
             expert_boundaries=len(experts),
             pid=os.getpid(),
+            **device,
         )
 
     def load_weights(self, weights):

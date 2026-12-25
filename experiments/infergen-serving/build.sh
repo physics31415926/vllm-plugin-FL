@@ -7,7 +7,7 @@ fi
 source_dir=$(cd -- "$1" && pwd -P)
 here=$(cd -- "$(dirname -- "$0")" && pwd -P)
 pin=0b5f4edb284b2190dfa48a65768ed8412591687e
-tag=${2:-fl-infergen-minicpm5:h20-local}
+tag=${2:-fl-infergen-minicpm5:hopper-local}
 if [[ $(git -C "$source_dir" rev-parse --verify HEAD) != "$pin" ]]; then
     echo "Expected InferGen checkout at $pin; refusing to build." >&2
     exit 1
